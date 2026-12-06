@@ -156,7 +156,11 @@ enum mca_adsp_prop_id {
 	ADSP_PROP_ID_USB_USB_REAL_TYPE,
 	ADSP_PROP_ID_USB_USB_TYPEC_COMPLIANT,
 
-	/* Power Delivery and the Type-C port. */
+	/*
+	 * Power Delivery and the Type-C port, as numbered by the HyperOS 4
+	 * ADSP firmware.  HyperOS 3 firmware numbers them differently (it
+	 * lacks the three entries HyperOS 4 added), so it is not supported.
+	 */
 	ADSP_PROP_ID_TYPEC_PD_DOMAIN = 0x21000,
 	ADSP_PROP_ID_TYPEC_SS_AUTH_DATA,
 	ADSP_PROP_ID_TYPEC_VERIFY_PROCESS,
@@ -168,10 +172,14 @@ enum mca_adsp_prop_id {
 	ADSP_PROP_ID_TYPEC_VDM_CMD_VERIFIED,
 	ADSP_PROP_ID_TYPEC_VDM_CMD_REMOVE_COMPENSATION,
 	ADSP_PROP_ID_TYPEC_VDM_CMD_REVERSE_AUTHEN,
+	/* Read back by stock when the adapter is marked verified (HyperOS 4). */
+	ADSP_PROP_ID_TYPEC_SUPPORT_KEEP_PDO,
 	ADSP_PROP_ID_TYPEC_VDM_CMD_RESET_VSAFE0V,
 	ADSP_PROP_ID_TYPEC_VDM_CMD_REQUEST_PD_DR,
 	ADSP_PROP_ID_TYPEC_CURRENT_STATE,
 	ADSP_PROP_ID_TYPEC_ADAPTER_ID,
+	ADSP_PROP_ID_TYPEC_USB_VENDOR_ID,
+	ADSP_PROP_ID_TYPEC_PRODUCT_VDO,
 	ADSP_PROP_ID_TYPEC_ADAPTER_SVID,
 	ADSP_PROP_ID_TYPEC_PD_VERIFED,
 	ADSP_PROP_ID_TYPEC_PDO,

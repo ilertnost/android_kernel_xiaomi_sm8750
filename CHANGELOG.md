@@ -3,6 +3,36 @@
 Newest first. Each entry states what was verified and, where relevant, what was
 not.
 
+## v1.5.1 (6.6.163)
+
+- **KernelSU v3.3.2, `KSU_VERSION=32767`.** The vendored driver moves from
+  upstream `main` `cfc60f8d` (32736) to `tiann/KernelSU` v3.3.2 (`fdd2012b`,
+  2767 commits). This brings the preinit runner that executes module actions
+  before the SELinux policy loads, the LSM/syscall hook manager, `execveat`
+  handling for Android 17 QPR3, the SELinux hide parsing fixes and the file
+  reference balancing for wrapped files. The local UAPI layout stays under
+  `drivers/kernelsu/include/uapi`.
+- **SUSFS `d04eb3a` (2026-12-08), version string still `v2.4.0`.** The
+  `gki-android15-6.6` patch set now covers `block/ioprio.c`,
+  `scripts/kallsyms.c` and the SELinux status interface, keeps the duplicated
+  SELinux internals in `ss/services.c`, and fixes the SUSFS type hash to
+  compare the stored `type_value`. The priority UID filter is retained.
+- **Both flavours refreshed.** The same KernelSU/SUSFS update is applied to
+  the EEVDF `lineage-24.0` tree and the BORE `lineage-24.0-bore` tree. EEVDF
+  remains the default; BORE remains opt-in; `CONFIG_SCHED_WALT` stays off in
+  both builds.
+- **Manager requirement.** Use KernelSU **3.3.2** (`32767`) or newer. The v1.5
+  nightly `32741` is older than this kernel and can report a version mismatch.
+- **Installer.** Same 6.6.118-only AnyKernel3 gate as v1.5, with the package
+  strings updated to v1.5.1. Stock 6.6.118, `-v1.x-newbase`, `-v1.5` and
+  `-v1.5.1` boot images are accepted; 6.6.77 and unknown images abort.
+- **Verification.** Both images built with clang r614150 (23.0.1), ThinLTO,
+  `make Image`. EEVDF: `38 390 272 B` (`02f53291...`); BORE:
+  `38 455 808 B` (`7eb94b5d...`). The EEVDF zip is `19 071 286 B`
+  (`2f2d4605...`), the BORE zip `19 076 848 B` (`49c8c76d...`). Static checks
+  confirmed the version strings, `KernelSU version 32767`, SUSFS, ADIOS and
+  WALT off. Device boot testing is pending.
+
 ## v1.5 (6.6.163)
 
 - **Upstream merge to 6.6.163.** The tree is merged to AOSP

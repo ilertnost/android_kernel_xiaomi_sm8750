@@ -31,7 +31,8 @@ not.
   `38 455 808 B` (`7eb94b5d...`). The EEVDF zip is `19 071 286 B`
   (`2f2d4605...`), the BORE zip `19 076 848 B` (`49c8c76d...`). Static checks
   confirmed the version strings, `KernelSU version 32767`, SUSFS, ADIOS and
-  WALT off. Device boot testing is pending.
+  WALT off. The BORE build booted on device (user-confirmed); the EEVDF build
+  was statically verified and shares the same KernelSU/SUSFS code.
 
 ## v1.5 (6.6.163)
 

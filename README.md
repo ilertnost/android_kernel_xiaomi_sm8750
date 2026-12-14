@@ -353,9 +353,10 @@ removed - see `CHANGELOG.md`.
 v1.5.1 keeps the v1.5 kernel base and refreshes KernelSU to v3.3.2
 (`KSU_VERSION=32767`) and SUSFS to `d04eb3a`. Both the EEVDF and BORE images
 build and pass static checks (version string, KSU version, SUSFS, ADIOS, WALT
-off); device boot testing is still pending. The installer remains single-build
-and refuses anything that is not the 6.6.118 firmware line. Use a KernelSU
-3.3.2 (`32767`) or newer manager.
+off). The BORE build booted on device (user-confirmed); the EEVDF build was
+statically verified and shares the same KernelSU/SUSFS code. The installer
+remains single-build and refuses anything that is not the 6.6.118 firmware
+line. Use a KernelSU 3.3.2 (`32767`) or newer manager.
 
 ## Acknowledgements
 

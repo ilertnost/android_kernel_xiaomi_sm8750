@@ -22,6 +22,7 @@ endif
 kernelsu-objs += policy/allowlist.o
 kernelsu-objs += policy/app_profile.o
 kernelsu-objs += policy/feature.o
+kernelsu-objs += policy/uid_policy.o
 
 kernelsu-objs += runtime/boot_event.o
 kernelsu-objs += runtime/ksud_integration.o
@@ -152,9 +153,14 @@ $(eval KSU_VERSION=$(shell expr 30000 + $(KSU_GIT_VERSION)))
 $(info -- KernelSU version: $(KSU_VERSION))
 ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 else
-# If there is no .git directory, use default version
-$(warning "KSU_GIT_VERSION not defined! It is better to make KernelSU a git repository!")
-KSU_VERSION ?= 32736
+# If there is no .git directory, use default version.  Kleaf builds run in a
+# sandbox where the kernel tree is a copy without .git, so the git-derived
+# path above never fires and KSU_VERSION would fall back to the sentinel 16.
+# The manager reads this number over the supercall and treats 16 as an ancient
+# kernel, so pin the vendored revision instead: tiann/KernelSU v3.3.2,
+# 2767 commits, i.e. 30000 + 2767.
+$(warning "KSU_GIT_VERSION not defined! Pinning the vendored revision instead")
+KSU_VERSION ?= 32767
 ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 endif
 

@@ -83,8 +83,9 @@ The v1.5 release and the `v1.5` / `v1.5-bore` tags are left untouched.
 
 ## Known caveats
 
-- Both images build and pass static checks, but device boot testing of v1.5.1
-  is pending at the time of writing.
+- The BORE build booted on device (user-confirmed). The EEVDF build passes the
+  same static checks and shares the KernelSU/SUSFS code, but was not separately
+  device-tested for this release.
 - The version string may carry a trailing `+` when the tree is not at an
   annotated tag. Cosmetic.
 - The v1.5 CRC parity work and the `17fa762` fix are inherited unchanged;

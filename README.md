@@ -305,8 +305,8 @@ Three maturity stages, named for what changes between them:
 
 None that the kernel controls. The v1.5.1 kernel reports `KSU_VERSION 32767`
 and expects a KernelSU 3.3.2 (`32767`) or newer manager. As with v1.5, the
-version string can carry a trailing `+` when the build runs from a dirty tree;
-that marker is cosmetic.
+version string can carry a trailing `+` when the tree is not at an annotated
+tag; that marker is cosmetic.
 
 ## Branch naming
 

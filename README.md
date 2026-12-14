@@ -6,11 +6,12 @@ Builds on the LineageOS `android_kernel_qcom_sm8750` tree, now merged to
 **6.6.163** (AOSP `android15-6.6-lts`, GKI branch `android15-6.6`), and runs the
 device's **stock vendor modules unmodified**.
 
-Flavour: `v1.5` — 6.6.118 firmware line only, upstream
-KernelSU main (32736), SUSFS v2.4.0, **EEVDF by default** (BORE code kept as an
-opt-in build), memfd ashmem shim, ADIOS, NTsync and ThinLTO. Tuning is left to
-Franco Kernel Manager; the old APEX-Tuner module and its `/sys/kernel/apex`
-hooks are no longer part of v1.5.
+Flavour: `v1.5.1` — 6.6.118 firmware line only, KernelSU **v3.3.2**
+(`fdd2012b`, `KSU_VERSION=32767`), SUSFS **d04eb3a** (version string
+`v2.4.0`), **EEVDF by default** (BORE code kept as an opt-in build), memfd
+ashmem shim, ADIOS, NTsync and ThinLTO. Tuning is left to Franco Kernel
+Manager; the old APEX-Tuner module and its `/sys/kernel/apex` hooks are no
+longer part of the release.
 
 ---
 
@@ -175,16 +176,15 @@ adb shell 'ip -br link | grep wlan'               # expect wlan0
 
 ## Root and stealth
 
-**Upstream KernelSU** (`tiann/KernelSU`, `main`) built into the kernel, plus
+**Upstream KernelSU** (`tiann/KernelSU`, v3.3.2) built into the kernel, plus
 **SUSFS**. No module to install and no boot image patch — `uname -r` reports
-`APEX-Foundry-v1.2` and the manager talks to it directly.
+`APEX-Foundry-v1.5.1` and the manager talks to it directly.
 
 v1.2 moved off SukiSU Ultra. The deciding fact is that SUSFS is a patch set and
 is only kept against one root implementation at a time; by 1.2 `susfs4ksu` had
 moved on to upstream KernelSU. Upstream is also the base the patch is written
-against — `kernel/Kbuild` in `tiann/KernelSU` `main` is blob `6c92a013`, exactly
-the pre-image recorded in `10_enable_susfs_for_ksu.patch` — so the patch applies
-with zero failed hunks.
+against. The v1.5.1 patch follows KernelSU v3.3.2 (`fdd2012b`); the two hunks
+whose context had moved were resolved by hand without semantic changes.
 
 KernelSU Next, the original plan for 1.2, was rejected on evidence: its `dev`
 branch has no in-tree SUSFS. It vendors SUSFS as its own loadable module and
@@ -193,31 +193,28 @@ at all. This is a different ground from the earlier v0.x attempt, where Next
 simply would not compile.
 
 SUSFS is grafted on in-tree by `susfs4ksu`'s `gki-android15-6.6` patches
-(revision `2d11d711`, 2026-10-14), with `fs/susfs.c` and the two headers copied
-in (the patch does not create them). That revision keeps the SELinux internals
-in `security/selinux/ss/services.c` as `my_security_*` and leaves the driver as
-the feature switch plus the `backup_sepolicy` lifecycle; the 605 lines of
-duplicated internals that an earlier revision carried in
-`feature/selinux_hide.c` are gone.
+(revision `d04eb3a`, 2026-12-08), with `fs/susfs.c` and the two headers copied
+in (the patch does not create them). This revision keeps the SELinux internals
+in `security/selinux/ss/services.c` as `my_security_*`, extends the kernel-side
+hooks to `block/ioprio.c`, `scripts/kallsyms.c` and the SELinux status
+interface, and fixes the SUSFS type hash to compare the stored `type_value`.
+The version string remains `v2.4.0`.
 
 One local change to the vendored driver remains, documented in
 `apex-patches/kernelsu/README.md`:
 
 - `Kbuild` fell back to `KSU_VERSION=16` because kleaf builds from a sandboxed
   copy with no `.git`. The manager reads that number, and 16 means "ancient
-  kernel". It is pinned to 32736 for v1.5.
+  kernel". It is pinned to 32767 for v1.5.1, matching KernelSU v3.3.2
+  (`fdd2012b`, commit count 2767).
 
-For v1.5 use the KernelSU nightly manager `32741` or newer. The kernel side is
-upstream `main` `cfc60f8d` (`KSU_VERSION=32736`); the nightly manager reports
-kernel `32736` and manager `32741` and works without a kernel rebuild or a
-downgrade. The stable 3.3.1 manager can be older than the kernel and show a
-version mismatch.
+For v1.5.1 use the KernelSU **3.3.2** manager (`32767`) or newer. The kernel
+side reports `KernelSU version 32767`; an older manager (including the v1.5
+nightly `32741`) can show a version mismatch.
 
 The two changes the earlier patch revision needed — the `if (fn)` guards in
 `feature/selinux_hide.c` and a stray `fs/exec.c` declaration left over from the
-SukiSU era — are gone with it. KernelSU itself needed no update: the driver tree
-is byte-identical between tag `v3.3.1` (our vendored `0c0fdb96`) and the current
-`main` tip.
+SukiSU era — are gone with it.
 
 The earlier SukiSU Ultra work is kept in `apex-patches/sukisu-ultra/` for
 reference. It is not used by v1.2.
@@ -237,8 +234,8 @@ See `apex-patches/README.md`.
 
 **EEVDF is the default; BORE is opt-in.** BORE measured neutral against its
 own on/off control at fixed thermal state (1829/8235 off vs 1827/8177 on), so
-v1.5 runs the stock EEVDF scheduler and keeps BORE as a separate `v1.5-bore`
-build rather than paying its timing changes on every device. The BORE code
+v1.5.1 runs the stock EEVDF scheduler and keeps BORE as a separate
+`v1.5.1-bore` build rather than paying its timing changes on every device. The BORE code
 remains in the tree with the CRC parity and guard fixes, so the BORE build is
 one config switch away.
 
@@ -251,8 +248,8 @@ and has no custom `/sys/kernel/apex` layer.
 
 **WALT is a vendor module.** Stock `vendor_boot` ships and loads
 `sched-walt.ko`; `CONFIG_SCHED_WALT` stays off in both builds. Enabling WALT
-inside the kernel duplicates the vendor module and hangs at boot, so v1.5 does
-not ship a built-in WALT build. Use the stock vendor WALT that is already
+inside the kernel duplicates the vendor module and hangs at boot, so v1.5.1
+does not ship a built-in WALT build. Use the stock vendor WALT that is already
 loaded.
 
 **Droidspaces.** The `sysvipc` KABI fix and the ghost-task NULL check, plus the
@@ -260,7 +257,7 @@ seven config options the container runtime needs (`CONFIG_SYSVIPC`,
 `CONFIG_DEVTMPFS`, `CONFIG_PID_NS`, `CONFIG_POSIX_MQUEUE`, and three
 `CONFIG_NETFILTER_XT_*`).
 
-**Tuning: Franco Kernel Manager.** v1.5 no longer ships the APEX-Tuner module
+**Tuning: Franco Kernel Manager.** v1.5.1 no longer ships the APEX-Tuner module
 or its kernel hooks. Use Franco Kernel Manager for the normal knobs: CPU/GPU
 frequency limits, governors, I/O scheduler, VM, TCP congestion control and
 ZRAM. FKM is the more mature option and needs no custom kernel ABI. On SM8750
@@ -302,13 +299,14 @@ Three maturity stages, named for what changes between them:
 | `v1.3` | Turns ThinLTO back on, with the measurement v1.1 never had; BBRv3 was tried and rejected on device evidence. See `CHANGELOG.md`. |
 | `v1.4` | Splits into two builds for the two firmware lines - `newbase` (6.6.118) and `oldbase` (6.6.77) - shipped in one installer; adds NTFS3/UDF/ISO9660 and the missing USB-serial bridges. See `CHANGELOG.md`. |
 | `v1.5` | Merges the kernel to 6.6.163, updates KernelSU to main 32736 and SUSFS to v2.4.0, runs EEVDF by default (BORE kept as an opt-in `v1.5-bore` build with the GKI CRC parity fix), drops the APEX-Tuner module and its `/sys/kernel/apex` hooks in favour of Franco Kernel Manager, and ships a single installer for the 6.6.118 firmware line only. See `CHANGELOG.md`. |
+| `v1.5.1` | Refreshes KernelSU to **v3.3.2** (`fdd2012b`, `KSU_VERSION=32767`) and SUSFS to **d04eb3a** (still `v2.4.0`) for both EEVDF and BORE; kernel base, scheduler defaults, WALT handling and the 6.6.118 installer are unchanged. See `CHANGELOG.md`. |
 
 ## Known cosmetic issue
 
-None that the kernel controls. v1.1 reported a version the manager disagreed
-with because it pinned a SukiSU commit rather than the branch tip. v1.2 reports
-`KSU_VERSION 32680` from upstream KernelSU's own numbering, which is what the
-upstream manager expects.
+None that the kernel controls. The v1.5.1 kernel reports `KSU_VERSION 32767`
+and expects a KernelSU 3.3.2 (`32767`) or newer manager. As with v1.5, the
+version string can carry a trailing `+` when the build runs from a dirty tree;
+that marker is cosmetic.
 
 ## Branch naming
 
@@ -326,18 +324,18 @@ different things:
   from `lineage-23.2` for the v1.5 work and keeps the same patch base.
 
 Kernel version string carries the release and the build:
-`6.6.163-4k-APEX-Foundry-v1.5`. The two numbering schemes are independent and
+`6.6.163-4k-APEX-Foundry-v1.5.1`. The two numbering schemes are independent and
 never mixed.
 
 ## Layout
 
 | Branch | Contents |
 |---|---|
-| `lineage-24.0` | Current v1.5 work: 6.6.163, KernelSU 32736, SUSFS v2.4.0, EEVDF default (BORE off, code kept), no APEX-Tuner kernel hooks. Installer for the 6.6.118 firmware line only. |
-| `lineage-24.0-bore` | Same v1.5 tree with `CONFIG_SCHED_BORE=y` and localversion `-v1.5-bore`; source for the opt-in BORE zip. |
+| `lineage-24.0` | Current v1.5.1 work: 6.6.163, KernelSU v3.3.2 (`32767`), SUSFS `d04eb3a` (`v2.4.0`), EEVDF default (BORE off, code kept), no APEX-Tuner kernel hooks. Installer for the 6.6.118 firmware line only. |
+| `lineage-24.0-bore` | Same v1.5.1 tree with `CONFIG_SCHED_BORE=y` and localversion `-v1.5.1-bore`; source for the opt-in BORE zip. |
 | `lineage-23.2` | v1.4 newbase build (6.6.144) for 6.6.118 firmware. |
 | `lineage-23.2-oldbase` | v1.4 oldbase build (6.6.144 with `f77653a6` reverted) for 6.6.77 firmware. |
-| `lineage-24.0-oss` | OSS-module experiment, paused until the firmware settles. |
+| `lineage-24.0-oss` | OSS-module experiment, paused until the firmware settles. The separate agent works only on this branch; it is not a release branch. |
 | `apex-foundry-v0.1-prot` | The working base, before optional features. |
 | `android15-6.6-dada` | Full upstream GKI history, kept for reference. |
 
@@ -352,13 +350,12 @@ both firmware lines, `newbase` (6.6.118) and `oldbase` (6.6.77), and the device
 boots on each. No runtime gain is claimed for ThinLTO, and BBRv3 was tried and
 removed - see `CHANGELOG.md`.
 
-v1.5 merges the tree to 6.6.163, updates KernelSU to main 32736 and SUSFS to
-v2.4.0, and switches the default to EEVDF while keeping BORE as a separate
-build. The APEX-Tuner module was dropped; use Franco Kernel Manager for
-CPU/GPU frequency, governor, I/O, VM, TCP and ZRAM tuning. The installer is
-single-build and refuses anything that is not the 6.6.118 firmware line. The
-EEVDF build is verified on device; the BORE build is compiled from the same
-tree but was not separately device-tested for this release.
+v1.5.1 keeps the v1.5 kernel base and refreshes KernelSU to v3.3.2
+(`KSU_VERSION=32767`) and SUSFS to `d04eb3a`. Both the EEVDF and BORE images
+build and pass static checks (version string, KSU version, SUSFS, ADIOS, WALT
+off); device boot testing is still pending. The installer remains single-build
+and refuses anything that is not the 6.6.118 firmware line. Use a KernelSU
+3.3.2 (`32767`) or newer manager.
 
 ## Acknowledgements
 

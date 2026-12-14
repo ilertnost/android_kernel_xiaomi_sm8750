@@ -23,18 +23,19 @@ in `10_enable_susfs_for_ksu.patch`, and that patch applies with **0 of 97
 hunks failing**.
 
 Vendored at commit `fdd2012b` of `tiann/KernelSU` `main`, which is tag
-`v3.3.2`, the current release (2767 commits, reported as KSU_VERSION 32767).
-The driver tree is byte-identical at `v3.3.1` and at the current `main` tip
-(`200818ca`, 2683 commits): between them only `manager/` and `userspace/ksud`
-moved, so there was nothing to update on the kernel side.
+`v3.3.2` (2767 commits, reported as `KSU_VERSION=32767`). This is the v1.5.1
+update from v1.5's `cfc60f8d` / `KSU_VERSION=32736`. It brings the preinit
+runner, the LSM/syscall hook manager, `execveat` handling for Android 17 QPR3,
+the SELinux hide parsing fixes and the file reference balancing for wrapped
+files.
 
 The SUSFS patches are `susfs4ksu` branch `gki-android15-6.6`, commit
-`d04eb3aea3afe4e56863b5e6d4cdc25eca935e3e` (2026-12-08), and are byte-for-byte
-what that branch ships. `fs/susfs.c`, `include/linux/susfs.h` and
-`include/linux/susfs_def.h` are identical between that commit and the earlier
-one vendored here, so the SUSFS version did not change - only the integration
-did. That revision moved 605 lines of duplicated SELinux internals out of the
-driver and into `security/selinux/ss/services.c`; see "Local changes" below.
+`d04eb3aea3afe4e56863b5e6d4cdc25eca935e3e` (2026-12-08). The revision updates
+`fs/susfs.c` (the type hash now compares the stored `type_value`), extends the
+kernel-side hooks to `block/ioprio.c`, `scripts/kallsyms.c` and the SELinux
+status interface, and keeps the duplicated SELinux internals in
+`security/selinux/ss/services.c` as `my_security_*`. The SUSFS version string
+remains `v2.4.0`; the revision is what changed.
 
 ## The patches in this directory
 
@@ -60,10 +61,10 @@ latter also has `MNT_UMOUNT` in the clone mask).
 
 # 1. vendor the driver and its UAPI headers
 cp -r <KernelSU fdd2012b>/kernel      common/drivers/kernelsu
-mkdir -p common/drivers/uapi
-cp <KernelSU fdd2012b>/uapi/*.h       common/drivers/uapi/
-#    include/uapi inside the driver is a symlink to ../../uapi, which points
-#    outside the repo once kernel/ lives under drivers/
+mkdir -p common/drivers/kernelsu/include/uapi
+cp <KernelSU fdd2012b>/uapi/*.h       common/drivers/kernelsu/include/uapi/
+#    this tree keeps the UAPI headers under the driver instead of a top-level
+#    drivers/uapi directory
 
 # 2. SUSFS wiring into the driver
 sed -e 's|a/kernel/|a/drivers/kernelsu/|g' \
@@ -139,8 +140,8 @@ dropped. Reproducing this tree from the patches does not involve this file.
 ## What was verified in the built image
 
 ```
-welcome to KernelSU version 32680
-Linux version 6.6.144-android15-8-4k-APEX-Foundry-v1.2
+welcome to KernelSU version 32767
+Linux version 6.6.163-4k-APEX-Foundry-v1.5.1+
 strings Image | grep susfs:   -> present
 ```
 

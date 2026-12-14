@@ -22,14 +22,14 @@ Upstream `main` is the base those patches are written against. Its
 in `10_enable_susfs_for_ksu.patch`, and that patch applies with **0 of 97
 hunks failing**.
 
-Vendored at commit `0c0fdb96` of `tiann/KernelSU` `main`, which is tag
-`v3.3.1`, the current release (2680 commits, reported as KSU_VERSION 32680).
+Vendored at commit `fdd2012b` of `tiann/KernelSU` `main`, which is tag
+`v3.3.2`, the current release (2767 commits, reported as KSU_VERSION 32767).
 The driver tree is byte-identical at `v3.3.1` and at the current `main` tip
 (`200818ca`, 2683 commits): between them only `manager/` and `userspace/ksud`
 moved, so there was nothing to update on the kernel side.
 
 The SUSFS patches are `susfs4ksu` branch `gki-android15-6.6`, commit
-`2d11d711de80f0f749b3055f8da8f7b9682454e4` (2026-10-14), and are byte-for-byte
+`d04eb3aea3afe4e56863b5e6d4cdc25eca935e3e` (2026-12-08), and are byte-for-byte
 what that branch ships. `fs/susfs.c`, `include/linux/susfs.h` and
 `include/linux/susfs_def.h` are identical between that commit and the earlier
 one vendored here, so the SUSFS version did not change - only the integration
@@ -44,20 +44,24 @@ driver and into `security/selinux/ss/services.c`; see "Local changes" below.
 | `50_add_susfs_in_gki-android15-6.6.patch` | Upstream susfs4ksu. The kernel-side SUSFS integration: hooks in `fs/`, `kernel/`, `mm/`, `security/selinux/hooks.c` and `security/selinux/selinuxfs.c`, plus the `my_security_*` re-implementations of the SELinux internals in `security/selinux/ss/services.c` that those hooks call. |
 | `Kbuild.reference` | The driver `Kbuild` as built here, kept because one hunk of it is local: the version pin. |
 
-Both patches are byte-for-byte what susfs4ksu ships. Neither is modified.
+Both patches started as byte-for-byte susfs4ksu output. v3.3.2 refactored the
+driver's hook layer, so a few hunks carried stale context and were resolved by
+hand without semantic changes: `policy/allowlist.c` and `supercall/dispatch.c`
+in the driver patch, `fs/stat.c` and `fs/namespace.c` in the kernel patch (the
+latter also has `MNT_UMOUNT` in the clone mask).
 
 ## How to reproduce
 
 ```bash
 # 0. pin the sources
-#    KernelSU : tag v3.3.1, commit 0c0fdb96. The kernel/ tree is identical at
+#    KernelSU : tag v3.3.2, commit fdd2012b.
 #               the current main tip (200818ca), so either works.
-#    susfs4ksu: branch gki-android15-6.6, commit 2d11d711
+#    susfs4ksu: branch gki-android15-6.6, commit d04eb3a
 
 # 1. vendor the driver and its UAPI headers
-cp -r <KernelSU 0c0fdb96>/kernel      common/drivers/kernelsu
+cp -r <KernelSU fdd2012b>/kernel      common/drivers/kernelsu
 mkdir -p common/drivers/uapi
-cp <KernelSU 0c0fdb96>/uapi/*.h       common/drivers/uapi/
+cp <KernelSU fdd2012b>/uapi/*.h       common/drivers/uapi/
 #    include/uapi inside the driver is a symlink to ../../uapi, which points
 #    outside the repo once kernel/ lives under drivers/
 
@@ -98,7 +102,7 @@ git-derived path never runs and the manager reads 16 - which its own numbering
 treats as an ancient kernel. It is pinned to the vendored revision instead:
 
 ```
-KSU_VERSION ?= 32680   # 30000 + 2680 commits
+KSU_VERSION ?= 32767   # 30000 + 2767 commits
 ```
 
 ### 2. `feature/selinux_hide.c` - obsolete with this patch revision

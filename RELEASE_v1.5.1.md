@@ -70,7 +70,7 @@ The v1.5 release and the `v1.5` / `v1.5-bore` tags are left untouched.
 
 1. `uname -r` -> `6.6.163-4k-APEX-Foundry-v1.5.1+` for EEVDF, or
    `6.6.163-4k-APEX-Foundry-v1.5.1-bore+` for BORE. The trailing `+` is the
-   dirty-tree marker and is cosmetic.
+   untagged-tree marker and is cosmetic.
 2. KernelSU manager reports kernel `32767`; the manager itself is `32767` or
    newer.
 3. SUSFS: the manager reports v2.4.0 and the SUSFS logs appear.
@@ -85,8 +85,8 @@ The v1.5 release and the `v1.5` / `v1.5-bore` tags are left untouched.
 
 - Both images build and pass static checks, but device boot testing of v1.5.1
   is pending at the time of writing.
-- The version string may carry a trailing `+` when the tree is dirty while the
-  build runs. Cosmetic.
+- The version string may carry a trailing `+` when the tree is not at an
+  annotated tag. Cosmetic.
 - The v1.5 CRC parity work and the `17fa762` fix are inherited unchanged;
   the refresh does not change the kernel config or the vendor-module loading
   path.
